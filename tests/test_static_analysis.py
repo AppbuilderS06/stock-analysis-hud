@@ -18,7 +18,10 @@ def test_listing(screen, symbol, quote):
     assert len(screen.get("plotly_chart")) == 1
     assert all(term in page for term in ("50-day", "200-day", "SPY", "QQQ", "DIA", "Support",
                                           "Resistance", "Analysts · information only", "href=", "ATR"))
-    assert not re.search(r"\b(unknown|nan|buy|avoid|invest)\b", page, re.I)
+    # Headlines may carry news titles containing words like "buy"/"invest"; our own copy must not
+    without_headlines = re.sub(r"<section><h2>Headlines</h2>.*?</section>", "", page, flags=re.S)
+    assert not re.search(r"\b(unknown|nan)\b", page, re.I)
+    assert not re.search(r"\b(buy|avoid|invest)\b", without_headlines, re.I)
     if symbol == "PLTR":
         assert "251.6%" in page
     if symbol == "RY.TO":
